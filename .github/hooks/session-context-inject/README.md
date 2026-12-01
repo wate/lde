@@ -36,10 +36,19 @@ session-context-inject設定ガイド
 
 1. `files`が空の場合は何も注入しないこと
 2. 存在しない、または空のファイルはスキップすること
-3. 読み込めた本文を`additionalContext`として注入すること
+3. 読み込めた本文を、トップレベルの`additionalContext`として注入すること
 
 `warnOnMissing`が`true`の場合、スキップしたファイルは`systemMessage`で通知します。
 注入時は、各ファイルの本文を`<!-- ファイルパス -->`のコメント付きで連結します。
+
+### 出力形式
+
+追加コンテキストは、`{"additionalContext": "..."}`の形でトップレベルに返します。
+`hookSpecificOutput`の入れ子(`hookSpecificOutput.additionalContext`)は使いません。
+2026-12-01の実測で、入れ子で返した出力が`events.jsonl`の`hook.end`に残らなかったためです。
+
+`systemMessage`と`continue`は、公式の`sessionStart`出力には記載がありません。
+現在も警告の通知に使っており、実測で問題が出ていないため残しています。
 
 運用メモ
 -------------------------
