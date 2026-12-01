@@ -12,7 +12,8 @@ export const TERMINAL_TOOLS = new Set(['run_in_terminal', 'send_to_terminal']);
 // CLAUDE系ツール名: Copilotハーネス(Agent Host / Copilot SDK)は
 // Claude互換のツール名でペイロードを送る(2026-10-05実測: Edit, Read は確認済み)。
 // Bash: ターミナル実行(tool_input.command は旧ハーネスと同一形状、2026-10-05実測)
-export const CLAUDE_TERMINAL_TOOLS = new Set(['Bash']);
+// 2026-12-01の実測では、ターミナル実行は小文字の`bash`で届いたため、両方を受け付ける。
+export const CLAUDE_TERMINAL_TOOLS = new Set(['Bash', 'bash', 'PowerShell', 'powershell']);
 
 /**
  * ツール名がターミナル系ツールか判定します。
@@ -84,7 +85,7 @@ export function decide(decision, reason) {
  * ツール入力から実行コマンド文字列を取り出します。
  *
  * @param {string} toolName ツール名
- * @param {object} toolInput ツール入力
+ * @param {object|string} toolInput ツール入力
  * @returns {string} 実行コマンド。ターミナル系ツール以外は空文字
  */
 export function extractCommand(toolName, toolInput) {
@@ -93,6 +94,67 @@ export function extractCommand(toolName, toolInput) {
   }
 
   return typeof toolInput.command === 'string' ? toolInput.command : '';
+}
+
+/**
+ * ペイロードやツール呼び出しの要素からツール名を取り出します。
+ *
+ * @param {object} source ペイロードまたはツール呼び出し
+ * @returns {string} ツール名。取得できなければ空文字
+ */
+export function resolveToolName(source) {
+  if (!source || typeof source !== 'object') {
+    return '';
+  }
+
+  for (const key of ['toolName', 'tool_name', 'name']) {
+    if (typeof source[key] === 'string' && source[key]) {
+      return source[key];
+    }
+  }
+
+  return '';
+}
+
+/**
+ * ツール入力を取り出します。
+ *
+ * `toolArgs`/`tool_input`はオブジェクトでもJSON文字列でも届くため、そのまま返します。
+ *
+ * @param {object} payload フックのペイロード
+ * @returns {object|string|undefined} ツール入力
+ */
+export function resolveToolInput(payload) {
+  if (!payload || typeof payload !== 'object') {
+    return undefined;
+  }
+
+  return payload.toolArgs ?? payload.tool_input;
+}
+
+/**
+ * フックのペイロードから、判定対象のツール呼び出し一覧を取り出します。
+ *
+ * 2026-12-01の実測では、`preToolUse`は`toolCalls`の配列、`postToolUse`は
+ * `toolName`と`toolArgs`で届く。旧ハーネスの`tool_name`と`tool_input`も受け付ける。
+ *
+ * @param {object} payload フックのペイロード
+ * @returns {Array<{id: string, name: string, args: object|string|undefined}>} ツール呼び出しの一覧
+ */
+export function getToolCalls(payload) {
+  if (payload && typeof payload === 'object' && Array.isArray(payload.toolCalls)) {
+    return payload.toolCalls
+      .filter((call) => call && typeof call === 'object')
+      .map((call) => ({
+        id: typeof call.id === 'string' ? call.id : typeof call.toolCallId === 'string' ? call.toolCallId : '',
+        name: resolveToolName(call),
+        args: call.args ?? call.toolArgs ?? call.tool_input,
+      }));
+  }
+
+  const id = payload && typeof payload === 'object' ? payload.toolCallId ?? payload.tool_use_id ?? '' : '';
+
+  return [{ id: typeof id === 'string' ? id : '', name: resolveToolName(payload), args: resolveToolInput(payload) }];
 }
 
 /**
@@ -121,24 +183,50 @@ export async function runHook(hookName, handler) {
  *
  * ターミナル系以外のツールは判定しません。
  * `judge`が判定を返した場合はそれを出力し、返さない場合は通常の承認フローへ委ねます。
+ * 1回の呼び出しに複数のコマンドが含まれる場合は、deny、ask、allowの順に強い判定を採用します。
+ * allowは、含まれるすべての呼び出しがallowと判定できた場合だけ返します。
  *
  * @param {string} hookName フック名
- * @param {(command: string, payload: object) => {decision: 'allow'|'ask'|'deny', reason: string}|undefined} judge 判定関数
+ * @param {(command: string, payload: object, call: {id: string, name: string, args: object|string|undefined}) => {decision: 'allow'|'ask'|'deny', reason: string}|undefined} judge 判定関数
  * @returns {Promise<void>} 実行結果
  */
 export async function runTerminalCommandHook(hookName, judge) {
   await runHook(hookName, (payload) => {
-    const toolName = typeof payload.tool_name === 'string' ? payload.tool_name : '';
+    const allCalls = getToolCalls(payload);
+    const calls = allCalls.filter((call) => isTerminalTool(call.name));
 
-    if (!isTerminalTool(toolName)) {
+    if (calls.length === 0) {
       neutral();
       return;
     }
 
-    const result = judge(extractCommand(toolName, payload.tool_input), payload);
+    const results = calls
+      .map((call) => judge(extractCommand(call.name, call.args), payload, call))
+      .filter(Boolean);
 
-    if (result) {
-      decide(result.decision, result.reason);
+    const denied = results.find((result) => result.decision === 'deny');
+    if (denied) {
+      decide('deny', denied.reason);
+      return;
+    }
+
+    const asked = results.find((result) => result.decision === 'ask');
+    if (asked) {
+      decide('ask', asked.reason);
+      return;
+    }
+
+    const allCallsAreTerminal = allCalls.length === calls.length;
+    const allAllowed = results.length === calls.length && results.every((result) => result.decision === 'allow');
+
+    if (allCallsAreTerminal && allAllowed) {
+      decide(
+        'allow',
+        results
+          .map((result) => result.reason)
+          .filter(Boolean)
+          .join(' / '),
+      );
       return;
     }
 

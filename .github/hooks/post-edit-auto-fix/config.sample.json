@@ -1,10 +1,14 @@
 {
   "toolNames": [
     "apply_patch",
+    "create",
     "create_file",
+    "edit",
     "replace_string_in_file",
     "multi_replace_string_in_file",
     "insert_edit_into_file",
+    "str_replace_editor",
+    "write",
     "Edit",
     "Write"
   ],

@@ -34,15 +34,20 @@ post-edit-auto-fix設定ガイド
 既定値は次のとおりです。
 
 - `apply_patch`
+- `create`(Copilotハーネス: ファイル新規作成)
 - `create_file`
+- `edit`(Copilotハーネス: ファイル編集)
 - `replace_string_in_file`
 - `multi_replace_string_in_file`
 - `insert_edit_into_file`
-- `Edit`(Copilotハーネス: ファイル編集)
-- `Write`(Copilotハーネス: ファイル新規作成)
+- `str_replace_editor`
+- `write`
+- `Edit`(Claude互換名)
+- `Write`(Claude互換名)
 
-旧LocalハーネスとCopilotハーネス(Agent Host / Copilot SDK)はツール名が異なります。
-`config.json`で`toolNames`を指定する場合も、両ハーネスで動かすには双方の名前を列挙してください。
+ハーネスによってツール名が異なります。
+2026-12-01のCopilotハーネスでは、ファイルの作成が`create`、編集が`edit`で届きます。
+`config.json`で`toolNames`を指定する場合も、受け取りうる名前をすべて列挙してください。
 
 ### autoApply
 
