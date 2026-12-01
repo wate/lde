@@ -4,18 +4,22 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { spawnSync } from 'node:child_process';
-import { neutral, runHook } from '../lib/hook-io.mjs';
+import { getToolCalls, neutral, runHook } from '../lib/hook-io.mjs';
 import { normalizeStringArray } from '../lib/config.mjs';
 
-// 旧LocalハーネスとCopilotハーネス(Agent Host / Copilot SDK)ではツール名が異なる。
-// CopilotハーネスはClaude互換名(Edit/Write)でペイロードを送るため(2026-10-05実測)、
-// config.jsonが無い、またはtoolNamesの指定が無い場合の既定値にも両ハーネス名を含める。
+// ツール名はハーネスとイベント名の記法で変わる。
+// 2026-12-01の実測では、Copilotハーネスはランタイム名(`edit`、`create`、`apply_patch`)で届く。
+// Claude互換名(Edit/Write)と旧Localハーネスの名前も受け付ける。
 const DEFAULT_TOOL_NAMES = Object.freeze([
   'apply_patch',
+  'create',
   'create_file',
+  'edit',
   'replace_string_in_file',
   'multi_replace_string_in_file',
   'insert_edit_into_file',
+  'str_replace_editor',
+  'write',
   'Edit',
   'Write',
 ]);
@@ -117,32 +121,24 @@ function extractFilesFromPatch(patchInput) {
 /**
  * フック対象ツール入力から編集ファイルパスを抽出します。
  *
- * create_file, replace_string_in_file, insert_edit_into_file は
- * toolInput.filePath から、multi_replace_string_in_file は
- * toolInput.replacements の各要素から、apply_patch はパッチ本文から抽出します。
- * Claude系ツール名(Edit, Write)はCopilotハーネス(Agent Host / Copilot SDK)が
- * 送る tool_input.path から抽出します(2026-10-05実測)。
+ * `edit`/`create`/`write`/`str_replace_editor`などの書き込み系は、入力のパスから抽出します。
+ * multi_replace_string_in_file は toolInput.replacements の各要素から抽出します。
+ * apply_patch はパッチ本文から抽出します。パッチ本文は文字列で届く場合と、
+ * `input`キーを持つオブジェクトで届く場合があります。
  *
  * @param {string} toolName ツール名
- * @param {object} toolInput ツール入力
+ * @param {object|string} toolInput ツール入力
  * @returns {string[]} ファイルパス一覧
  */
 function extractEditedFiles(toolName, toolInput) {
+  if (toolName === 'apply_patch') {
+    const patch = typeof toolInput === 'string' ? toolInput : toolInput?.input;
+
+    return typeof patch === 'string' ? extractFilesFromPatch(patch) : [];
+  }
+
   if (!toolInput || typeof toolInput !== 'object') {
     return [];
-  }
-
-  // Claude系ツール名(Copilotハーネス): path / old_str / new_str
-  if (toolName === 'Edit' || toolName === 'Write') {
-    return typeof toolInput.path === 'string' ? [toolInput.path] : [];
-  }
-
-  if (toolName === 'create_file') {
-    return extractPathOrFilePath(toolInput);
-  }
-
-  if (toolName === 'apply_patch') {
-    return typeof toolInput.input === 'string' ? extractFilesFromPatch(toolInput.input) : [];
   }
 
   if (toolName === 'multi_replace_string_in_file') {
@@ -156,7 +152,17 @@ function extractEditedFiles(toolName, toolInput) {
       .filter((filePath) => typeof filePath === 'string' && filePath.trim() !== '');
   }
 
-  if (toolName === 'replace_string_in_file' || toolName === 'insert_edit_into_file') {
+  if (
+    toolName === 'Edit' ||
+    toolName === 'Write' ||
+    toolName === 'edit' ||
+    toolName === 'write' ||
+    toolName === 'create' ||
+    toolName === 'create_file' ||
+    toolName === 'str_replace_editor' ||
+    toolName === 'replace_string_in_file' ||
+    toolName === 'insert_edit_into_file'
+  ) {
     return extractPathOrFilePath(toolInput);
   }
 
@@ -356,17 +362,13 @@ function runRule(rule, files, workspaceCwd) {
 }
 
 await runHook('post-edit-auto-fix', async (payload) => {
-  const toolName = typeof payload.tool_name === 'string' ? payload.tool_name : '';
   const config = loadConfig();
-
-  if (!config.toolNames.has(toolName)) {
-    neutral();
-    return;
-  }
-
   const workspaceCwd =
     typeof payload.cwd === 'string' && payload.cwd.trim() ? path.resolve(payload.cwd) : process.cwd();
-  const editedFiles = extractEditedFiles(toolName, payload.tool_input)
+
+  const editedFiles = getToolCalls(payload)
+    .filter((call) => config.toolNames.has(call.name))
+    .flatMap((call) => extractEditedFiles(call.name, call.args))
     .map((filePath) => toRelativePath(filePath, workspaceCwd))
     .filter(Boolean);
 

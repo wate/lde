@@ -32,11 +32,11 @@
 vars: {
   d2-config: {
     layout-engine: dagre
-    theme-id: 0
+    theme: 0
   }
 }
 
-shape: sequence_diagram
+shape: sequence-diagram
 
 ## クラス定義
 ## -------------------------
@@ -100,6 +100,7 @@ ai: AI(ドライバー)
 ## シーケンス定義
 ## -------------------------
 タスク開始: {
+  shape: edge-group
   style: {
     fill: LightCyan
   }
@@ -126,6 +127,7 @@ ai: AI(ドライバー)
 }
 
 タスク分割(条件付き): {
+  shape: edge-group
   style: {
     fill: LightCyan
   }
@@ -155,6 +157,7 @@ ai: AI(ドライバー)
 }
 
 概要設計(ループ): {
+  shape: edge-group
   style: {
     fill: LightCyan
   }
@@ -196,6 +199,7 @@ ai: AI(ドライバー)
 }
 
 詳細設計(ループ): {
+  shape: edge-group
   user -> ai: 詳細設計(作業プラン作成)の開始を指示
   ai -> ai: 作業プランを生成 {
     class: ai_action
@@ -227,6 +231,7 @@ ai: AI(ドライバー)
 }
 
 実装(ループ): {
+  shape: edge-group
   user -> ai: 作業プランに基づき指示
   ai -> ai: 作業プランを参照して今回の実装範囲を確定 {
     class: analysis
@@ -277,6 +282,7 @@ ai: AI(ドライバー)
 }
 
 開発ドキュメント作成/更新(ループ): {
+  shape: edge-group
   ai -> ai: ドキュメントを作成/更新 {
     class: ai_action
     style: {
@@ -307,6 +313,7 @@ ai: AI(ドライバー)
 }
 
 仕様ドキュメント作成/更新(ループ): {
+  shape: edge-group
   style: {
     fill: LightCyan
   }
@@ -340,6 +347,7 @@ ai: AI(ドライバー)
 }
 
 テスト(ループ): {
+  shape: edge-group
   # 入力は、フェーズ7で漏れを反映した後のチケット
   ai -> ai: チケットを入力にテストパターンを作成 {
     class: ai_action
@@ -368,6 +376,7 @@ ai: AI(ドライバー)
 }
 
 完了確認: {
+  shape: edge-group
   style: {
     fill: LightCyan
   }
