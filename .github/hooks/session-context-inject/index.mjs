@@ -67,16 +67,16 @@ function collectFileContents(files, workspaceCwd) {
 /**
  * 連結済みの本文を追加コンテキストとして注入します。
  *
+ * 追加コンテキストはトップレベルの`additionalContext`で返します。
+ * `hookSpecificOutput`の入れ子では、実行環境が出力を取り込みません。
+ *
  * @param {string} content 連結済みの本文
  * @param {string} [warning] スキップしたファイルがある場合の警告メッセージ
  * @returns {void}
  */
 function injectContext(content, warning = '') {
   const payload = {
-    hookSpecificOutput: {
-      hookEventName: 'SessionStart',
-      additionalContext: content,
-    },
+    additionalContext: content,
   };
 
   if (warning) {

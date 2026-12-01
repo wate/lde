@@ -47,6 +47,8 @@
     ## 辞書をrootのホームでなく共有の場所へ入れ、開発ユーザーからも使えるようにする
     ## 同じ値をcompose.ymlの環境変数LINDERA_DICTIONARIES_DIRで渡す
     lindera_dictionaries_dir: /usr/local/share/lindera/dictionaries
+    ## linderaスキルの未知語の抽出が既定で使う辞書に合わせる
+    lindera_dictionary: ipadic
     ## logdy
     ## -------------
     logdy_service_enabled: false
