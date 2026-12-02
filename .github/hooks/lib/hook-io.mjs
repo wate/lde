@@ -58,10 +58,17 @@ export function printJson(payload) {
  * 判定を行わず、通常の処理へ委ねます。
  *
  * @param {string} [systemMessage] 任意の補足メッセージ
+ * @param {{includeInContext?: boolean}} [options] 追加コンテキストを出力できるイベントかどうか
  * @returns {void}
  */
-export function neutral(systemMessage = '') {
-  printJson(systemMessage ? { continue: true, systemMessage } : { continue: true });
+export function neutral(systemMessage = '', { includeInContext = false } = {}) {
+  if (!systemMessage) {
+    printJson({});
+    return;
+  }
+
+  process.stderr.write(`${systemMessage}\n`);
+  printJson(includeInContext ? { additionalContext: systemMessage } : {});
 }
 
 /**
@@ -73,11 +80,8 @@ export function neutral(systemMessage = '') {
  */
 export function decide(decision, reason) {
   printJson({
-    hookSpecificOutput: {
-      hookEventName: 'PreToolUse',
-      permissionDecision: decision,
-      permissionDecisionReason: reason,
-    },
+    permissionDecision: decision,
+    permissionDecisionReason: reason,
   });
 }
 
@@ -165,16 +169,19 @@ export function getToolCalls(payload) {
  *
  * @param {string} hookName フック名(警告メッセージに使用)
  * @param {(payload: object) => Promise<void>|void} handler ペイロードを処理して出力する関数
+ * @param {{includeWarningInContext?: boolean}} [options] 警告を追加コンテキストへ出力できるイベントかどうか
  * @returns {Promise<void>} 実行結果
  */
-export async function runHook(hookName, handler) {
+export async function runHook(hookName, handler, { includeWarningInContext = false } = {}) {
   try {
     const rawInput = await readStdin();
     const payload = rawInput.trim() ? JSON.parse(rawInput) : {};
 
     await handler(payload);
   } catch (error) {
-    neutral(`${hookName} hook warning: ${error instanceof Error ? error.message : String(error)}`);
+    neutral(`${hookName} hook warning: ${error instanceof Error ? error.message : String(error)}`, {
+      includeInContext: includeWarningInContext,
+    });
   }
 }
 

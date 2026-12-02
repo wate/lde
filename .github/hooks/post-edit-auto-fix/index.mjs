@@ -40,7 +40,7 @@ const DEFAULT_CONFIG = Object.freeze({
  * }} 正規化済み設定
  */
 function loadConfig() {
-  const configUrl = new URL('./config.json', import.meta.url);
+  const configUrl = new URL('./config.jsonc', import.meta.url);
 
   try {
     const parsed = JSON.parse(readFileSync(configUrl, 'utf8'));
@@ -404,9 +404,9 @@ await runHook('post-edit-auto-fix', async (payload) => {
   }
 
   if (errors.length > 0) {
-    neutral(`post-edit-auto-fix warning: ${errors.join(' | ')}`);
+    neutral(`post-edit-auto-fix warning: ${errors.join(' | ')}`, { includeInContext: true });
     return;
   }
 
   neutral();
-});
+}, { includeWarningInContext: true });

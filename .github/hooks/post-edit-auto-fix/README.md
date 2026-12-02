@@ -4,7 +4,7 @@ post-edit-auto-fix設定ガイド
 概要
 -------------------------
 
-`post-edit-auto-fix`は、Copilotの`PostToolUse`フックで、編集されたファイルに対してLintの自動修正コマンドを実行するための設定です。
+`post-edit-auto-fix`は、Copilotの`postToolUse`フックで、編集されたファイルに対してLintの自動修正コマンドを実行するための設定です。
 
 ファイル編集の直後に整形を走らせ、レビュー前に表記ゆれや体裁の崩れを減らすことを目的としています。
 
@@ -13,16 +13,17 @@ post-edit-auto-fix設定ガイド
 
 - `../post-edit-auto-fix.json`: フック定義ファイル
 - `index.mjs`: 対象ファイル抽出とルール実行ロジック
-- `config.sample.json`: 実行ルールの雛形
+- `config.sample.jsonc`: 実行ルールの雛形
+    - 拡張子が`.jsonc`なのは、Copilotが`.github/hooks/`配下の`*.json`をフック定義として読むためです。
 - `README.md`: この設定ガイド
 
-配布するのは`index.mjs`、`config.sample.json`、`README.md`の3ファイルと、  
+配布するのは`index.mjs`、`config.sample.jsonc`、`README.md`の3ファイルと、  
 フック定義の`../post-edit-auto-fix.json`です。
 
-自動整形を有効にするには、`config.sample.json`を同じディレクトリへ`config.json`としてコピーし、  
+自動整形を有効にするには、`config.sample.jsonc`を同じディレクトリへ`config.jsonc`としてコピーし、  
 導入先のツールに合わせて書き換えてください。
 
-`config.json`が無い場合も、フックは起動します。
+`config.jsonc`が無い場合も、フックは起動します。
 ただし適用するルールが0件のため、ファイルを書き換えず、警告も表示しません。
 
 設定項目
@@ -47,7 +48,7 @@ post-edit-auto-fix設定ガイド
 
 ハーネスによってツール名が異なります。
 2026-12-01のCopilotハーネスでは、ファイルの作成が`create`、編集が`edit`で届きます。
-`config.json`で`toolNames`を指定する場合も、受け取りうる名前をすべて列挙してください。
+`config.jsonc`で`toolNames`を指定する場合も、受け取りうる名前をすべて列挙してください。
 
 ### autoApply
 
@@ -77,4 +78,5 @@ post-edit-auto-fix設定ガイド
 3. `autoApply`が`true`であること
 
 一致したルールのコマンドを順に実行します。
-失敗した場合は`systemMessage`で警告を返し、処理は継続します。
+失敗した場合は標準エラーへ警告を書き出し、`additionalContext`でエージェントに通知します。
+フックは処理を継続します。
