@@ -1,11 +1,12 @@
 {
+  "version": 1,
   "hooks": {
-    "PostToolUse": [
+    "postToolUse": [
       {
         "type": "command",
         "command": "node .github/hooks/post-edit-auto-fix/index.mjs",
         "cwd": ".",
-        "timeout": 180
+        "timeoutSec": 180
       }
     ]
   }

@@ -6,7 +6,7 @@ import process from 'node:process';
 import { neutral, printJson, runHook } from '../lib/hook-io.mjs';
 import { normalizeStringArray } from '../lib/config.mjs';
 
-const CONFIG_URL = new URL('./config.json', import.meta.url);
+const CONFIG_URL = new URL('./config.jsonc', import.meta.url);
 
 const DEFAULT_CONFIG = Object.freeze({
   files: Object.freeze(['.github/processes/index.md']),
@@ -76,12 +76,8 @@ function collectFileContents(files, workspaceCwd) {
  */
 function injectContext(content, warning = '') {
   const payload = {
-    additionalContext: content,
+    additionalContext: warning ? `${content}\n\n${warning}` : content,
   };
-
-  if (warning) {
-    payload.systemMessage = warning;
-  }
 
   printJson(payload);
 }
@@ -103,9 +99,9 @@ await runHook('session-context-inject', async (payload) => {
       : '';
 
   if (!content) {
-    neutral(warning);
+    neutral(warning, { includeInContext: true });
     return;
   }
 
   injectContext(content, warning);
-});
+}, { includeWarningInContext: true });

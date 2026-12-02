@@ -4,7 +4,7 @@ session-context-inject設定ガイド
 概要
 -------------------------
 
-`session-context-inject`は、Copilotの`SessionStart`フックで、指定したファイルの内容をセッション開始時のコンテキストへ注入する汎用フックです。
+`session-context-inject`は、Copilotの`sessionStart`フックで、指定したファイルの内容をセッション開始時のコンテキストへ注入する汎用フックです。
 
 プロセス索引(`.github/processes/index.md`)のように、セッション開始時に必ず参照させたいファイルの注入に利用します。
 
@@ -13,10 +13,11 @@ session-context-inject設定ガイド
 
 - `../session-context-inject.json`: フック定義ファイル
 - `index.mjs`: ファイル読み込みとコンテキスト注入ロジック
-- `config.sample.json`: 注入対象ファイルの設定サンプル
+- `config.sample.jsonc`: 注入対象ファイルの設定サンプル
+    - 拡張子が`.jsonc`なのは、Copilotが`.github/hooks/`配下の`*.json`をフック定義として読むためです。
 
-設定は`config.json`で指定します。
-`config.json`が存在しない場合は、`.github/processes/index.md`を注入する内蔵既定値で動作します。
+設定は`config.jsonc`で指定します。
+`config.jsonc`が存在しない場合は、`.github/processes/index.md`を注入する内蔵既定値で動作します。
 
 設定項目
 -------------------------
@@ -38,17 +39,14 @@ session-context-inject設定ガイド
 2. 存在しない、または空のファイルはスキップすること
 3. 読み込めた本文を、トップレベルの`additionalContext`として注入すること
 
-`warnOnMissing`が`true`の場合、スキップしたファイルは`systemMessage`で通知します。
+`warnOnMissing`が`true`の場合、スキップしたファイルの警告を`additionalContext`に含めます。
 注入時は、各ファイルの本文を`<!-- ファイルパス -->`のコメント付きで連結します。
 
 ### 出力形式
 
-追加コンテキストは、`{"additionalContext": "..."}`の形でトップレベルに返します。
-`hookSpecificOutput`の入れ子(`hookSpecificOutput.additionalContext`)は使いません。
-2026-12-01の実測で、入れ子で返した出力が`events.jsonl`の`hook.end`に残らなかったためです。
-
-`systemMessage`と`continue`は、公式の`sessionStart`出力には記載がありません。
-現在も警告の通知に使っており、実測で問題が出ていないため残しています。
+追加コンテキストは`{"additionalContext": "..."}`の形でトップレベルに返します。
+Copilotの`sessionStart`では、追加コンテキストだけが処理されます。
+何も注入しない場合は空のJSONオブジェクトを返します。
 
 運用メモ
 -------------------------
