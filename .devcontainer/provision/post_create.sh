@@ -98,6 +98,7 @@ EOT
 ## mycli: https://www.mycli.net/
 ## ddgs: https://github.com/deedy5/ddgs
 ## pre-commit: https://pre-commit.com/
+## yamllint: https://yamllint.readthedocs.io/
 ## Ansible: https://docs.ansible.com/
 ## -------------
 if [ ! -e ~/.local/pipx/venvs/zensical ]; then
@@ -111,6 +112,9 @@ if [ ! -e ~/.local/pipx/venvs/ddgs ]; then
 fi
 if [ ! -e ~/.local/pipx/venvs/pre-commit ]; then
   pipx install pre-commit --include-deps
+fi
+if [ ! -e ~/.local/pipx/venvs/yamllint ]; then
+  pipx install yamllint --include-deps
 fi
 if [ ! -e ~/.local/pipx/venvs/ansible ]; then
   pipx install ansible --include-deps
