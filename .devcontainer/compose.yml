@@ -12,10 +12,22 @@ services:
       GH_TOKEN: '${GH_TOKEN:-${GITHUB_TOKEN}}'
       ## post_create.ymlのlindera_dictionaries_dirと同じ値にする
       LINDERA_DICTIONARIES_DIR: /usr/local/share/lindera/dictionaries
+      ## AWS Emulatorを使う場合は、このファイルの「AWS Emulator」と書いた4か所のコメントを外す
+      ## AWS Emulator(1): AWS CLI・AWS SDK・Terraformの接続先を、本番のAWSではなくAWS Emulatorにする
+      # AWS_ENDPOINT_URL: https://127.0.0.1:9297
+      # AWS_SHARED_CREDENTIALS_FILE: /home/emulator/.aws/emulator/9297/emulator_credentials
+      # AWS_CONFIG_FILE: /home/emulator/.aws/emulator/9297/config
+      # AWS_CA_BUNDLE: /home/emulator/.aws/emulator/9297/ca.pem
+      # AWS_EC2_METADATA_DISABLED: 'true'
+      # AWS_DISABLE_HOST_PREFIX_INJECTION: 'true'
+      # AWS_REGION: us-east-1
+      # AWS_DEFAULT_REGION: us-east-1
     volumes:
       - ..:/workspace:cached
       - ./web/000-default.conf:/etc/apache2/sites-available/000-default.conf
       - ./php/z-custom.ini:/usr/local/etc/php/conf.d/z-custom.ini
+      ## AWS Emulator(2)
+      # - aws-emulator-home:/home/emulator:ro
     # command: sleep infinity
     command: /usr/local/bin/apache2-foreground
     ports:
@@ -45,6 +57,32 @@ services:
       - '1025:1025'
     environment:
       TZ: Asia/Tokyo
+  ## AWS Emulator(3)
+  # aws-emulator:
+  #   build:
+  #     context: ./aws-emulator
+  #   restart: unless-stopped
+  #   ## 証明書が127.0.0.1にだけ有効なため、appと同じネットワークに入り、appの127.0.0.1:9297で待ち受ける
+  #   network_mode: service:app
+  #   depends_on:
+  #     app:
+  #       condition: service_started
+  #       restart: true
+  #   command: ['-p', '9297']
+  #   mem_limit: 2g
+  #   environment:
+  #     TZ: Asia/Tokyo
+  #     EMULATOR_TELEMETRY: 'off'
+  #   volumes:
+  #     ## 起動のたびに作られる証明書と認証情報を、appと共有する
+  #     - aws-emulator-home:/home/emulator
+  #   healthcheck:
+  #     test:
+  #       - CMD-SHELL
+  #       - curl -sf --cacert /home/emulator/.aws/emulator/9297/ca.pem https://127.0.0.1:9297/__admin/health
+  #     interval: 5s
+  #     timeout: 3s
+  #     retries: 12
   # meilisearch:
   #   image: getmeili/meilisearch:latest
   #   # ports:
@@ -53,3 +91,5 @@ services:
   #     TZ: Asia/Tokyo
 volumes:
   database-data:
+  ## AWS Emulator(4)
+  # aws-emulator-home:

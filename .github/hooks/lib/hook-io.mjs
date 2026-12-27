@@ -121,9 +121,30 @@ export function resolveToolName(source) {
 }
 
 /**
- * ツール入力を取り出します。
+ * ツール入力をそろえます。
  *
- * `toolArgs`/`tool_input`はオブジェクトでもJSON文字列でも届くため、そのまま返します。
+ * オブジェクトを表すJSON文字列で届いた場合は、オブジェクトへ変換します。
+ * それ以外の文字列(`apply_patch`のパッチ本文など)は、そのまま返します。
+ *
+ * @param {object|string|undefined} toolInput ツール入力
+ * @returns {object|string|undefined} そろえたツール入力
+ */
+function normalizeToolInput(toolInput) {
+  if (typeof toolInput !== 'string') {
+    return toolInput;
+  }
+
+  try {
+    const parsed = JSON.parse(toolInput);
+
+    return parsed && typeof parsed === 'object' ? parsed : toolInput;
+  } catch {
+    return toolInput;
+  }
+}
+
+/**
+ * ツール入力を取り出します。
  *
  * @param {object} payload フックのペイロード
  * @returns {object|string|undefined} ツール入力
@@ -133,7 +154,7 @@ export function resolveToolInput(payload) {
     return undefined;
   }
 
-  return payload.toolArgs ?? payload.tool_input;
+  return normalizeToolInput(payload.toolArgs ?? payload.tool_input);
 }
 
 /**
@@ -152,7 +173,7 @@ export function getToolCalls(payload) {
       .map((call) => ({
         id: typeof call.id === 'string' ? call.id : typeof call.toolCallId === 'string' ? call.toolCallId : '',
         name: resolveToolName(call),
-        args: call.args ?? call.toolArgs ?? call.tool_input,
+        args: normalizeToolInput(call.args ?? call.toolArgs ?? call.tool_input),
       }));
   }
 

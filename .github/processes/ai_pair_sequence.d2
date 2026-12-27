@@ -38,60 +38,6 @@ vars: {
 
 layout: sequence
 
-## クラス定義
-## -------------------------
-# 以前は2か所に分かれていた定義を、描画結果が変わらないように合成して1つにまとめた
-classes: {
-  # 自己レビュー
-  self_review: {
-    label: セルフレビュー
-    style: {
-      fill: "#E8F5E9"
-      font-color: DarkOrange
-      stroke-dash: 3
-    }
-  }
-  # AIによるレビュー
-  ai_review: {
-    style: {
-      font-color: "#1565C0"
-      bold: true
-      stroke-dash: 3
-    }
-  }
-  # フィードバック
-  feedback: {
-    style: {
-      fill: "#FFF3E0"
-      font-color: "#E65100"
-      stroke-dash: 3
-    }
-  }
-  # AIのアクション(実装・生成・更新・修正など)
-  ai_action: {
-    style: {
-      fill: "#E3F2FD"
-      font-color: DarkGreen
-      stroke-dash: 3
-    }
-  }
-  # AIから人間への判断依頼(各フェーズの締めくくり)
-  update_progress: {
-    style: {
-      fill: "#F3E5F5"
-      font-color: Salmon
-      stroke-dash: 3
-    }
-  }
-  # 分析・判定
-  analysis: {
-    style: {
-      fill: "#E0F7FA"
-      font-color: "#00695C"
-    }
-  }
-}
-
 ## 関係者(アクター)定義
 ## -------------------------
 user: ユーザー(ナビゲーター)
@@ -398,6 +344,60 @@ ai: AI(ドライバー)
   user -> user: 最終確認・チケットをクローズ {
     style: {
       font-color: blue
+    }
+  }
+}
+
+## クラス定義
+## -------------------------
+# 以前は2か所に分かれていた定義を、描画結果が変わらないように合成して1つにまとめた
+classes: {
+  # 自己レビュー
+  self_review: {
+    label: セルフレビュー
+    style: {
+      fill: "#E8F5E9"
+      font-color: DarkOrange
+      stroke-dash: 3
+    }
+  }
+  # AIによるレビュー
+  ai_review: {
+    style: {
+      font-color: "#1565C0"
+      bold: true
+      stroke-dash: 3
+    }
+  }
+  # フィードバック
+  feedback: {
+    style: {
+      fill: "#FFF3E0"
+      font-color: "#E65100"
+      stroke-dash: 3
+    }
+  }
+  # AIのアクション(実装・生成・更新・修正など)
+  ai_action: {
+    style: {
+      fill: "#E3F2FD"
+      font-color: DarkGreen
+      stroke-dash: 3
+    }
+  }
+  # AIから人間への判断依頼(各フェーズの締めくくり)
+  update_progress: {
+    style: {
+      fill: "#F3E5F5"
+      font-color: Salmon
+      stroke-dash: 3
+    }
+  }
+  # 分析・判定
+  analysis: {
+    style: {
+      fill: "#E0F7FA"
+      font-color: "#00695C"
     }
   }
 }

@@ -1,31 +1,15 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { spawnSync } from 'node:child_process';
+import { EDIT_TOOL_NAMES, extractEditedFiles, toRelativePath } from '../lib/edited-files.mjs';
 import { getToolCalls, neutral, runHook } from '../lib/hook-io.mjs';
 import { normalizeStringArray } from '../lib/config.mjs';
 
-// ツール名はハーネスとイベント名の記法で変わる。
-// 2026-12-01の実測では、Copilotハーネスはランタイム名(`edit`、`create`、`apply_patch`)で届く。
-// Claude互換名(Edit/Write)と旧Localハーネスの名前も受け付ける。
-const DEFAULT_TOOL_NAMES = Object.freeze([
-  'apply_patch',
-  'create',
-  'create_file',
-  'edit',
-  'replace_string_in_file',
-  'multi_replace_string_in_file',
-  'insert_edit_into_file',
-  'str_replace_editor',
-  'write',
-  'Edit',
-  'Write',
-]);
-
 const DEFAULT_CONFIG = Object.freeze({
-  toolNames: DEFAULT_TOOL_NAMES,
+  toolNames: EDIT_TOOL_NAMES,
   autoApply: true,
   rules: [],
 });
@@ -72,119 +56,6 @@ function loadConfig() {
       rules: DEFAULT_CONFIG.rules,
     };
   }
-}
-
-/**
- * パスをワークスペース相対へ正規化します。
- *
- * @param {string} filePath ファイルパス
- * @param {string} baseDir ワークスペースディレクトリ
- * @returns {string} 正規化済み相対パス
- */
-function toRelativePath(filePath, baseDir) {
-  const resolved = path.isAbsolute(filePath) ? filePath : path.resolve(baseDir, filePath);
-  const relativePath = path.relative(baseDir, resolved).replace(/\\/g, '/');
-
-  if (!relativePath || relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
-    return '';
-  }
-
-  return relativePath;
-}
-
-/**
- * `apply_patch` の入力文字列から対象ファイルを抽出します。
- *
- * @param {string} patchInput apply_patch入力
- * @returns {string[]} 抽出したファイル一覧
- */
-function extractFilesFromPatch(patchInput) {
-  const lines = patchInput.split(/\r?\n/);
-  const files = [];
-
-  for (const line of lines) {
-    const match = line.match(/^\*\*\*\s+(?:Add|Update|Delete)\s+File:\s+(.+)$/);
-    if (!match) {
-      continue;
-    }
-
-    const rawPath = match[1].trim();
-    const cleanPath = rawPath.replace(/\s+->\s+.*$/, '').trim();
-    if (cleanPath) {
-      files.push(cleanPath);
-    }
-  }
-
-  return files;
-}
-
-/**
- * フック対象ツール入力から編集ファイルパスを抽出します。
- *
- * `edit`/`create`/`write`/`str_replace_editor`などの書き込み系は、入力のパスから抽出します。
- * multi_replace_string_in_file は toolInput.replacements の各要素から抽出します。
- * apply_patch はパッチ本文から抽出します。パッチ本文は文字列で届く場合と、
- * `input`キーを持つオブジェクトで届く場合があります。
- *
- * @param {string} toolName ツール名
- * @param {object|string} toolInput ツール入力
- * @returns {string[]} ファイルパス一覧
- */
-function extractEditedFiles(toolName, toolInput) {
-  if (toolName === 'apply_patch') {
-    const patch = typeof toolInput === 'string' ? toolInput : toolInput?.input;
-
-    return typeof patch === 'string' ? extractFilesFromPatch(patch) : [];
-  }
-
-  if (!toolInput || typeof toolInput !== 'object') {
-    return [];
-  }
-
-  if (toolName === 'multi_replace_string_in_file') {
-    if (!Array.isArray(toolInput.replacements)) {
-      return [];
-    }
-
-    return toolInput.replacements
-      .filter((replacement) => replacement && typeof replacement === 'object')
-      .map((replacement) => replacement.filePath ?? replacement.path)
-      .filter((filePath) => typeof filePath === 'string' && filePath.trim() !== '');
-  }
-
-  if (
-    toolName === 'Edit' ||
-    toolName === 'Write' ||
-    toolName === 'edit' ||
-    toolName === 'write' ||
-    toolName === 'create' ||
-    toolName === 'create_file' ||
-    toolName === 'str_replace_editor' ||
-    toolName === 'replace_string_in_file' ||
-    toolName === 'insert_edit_into_file'
-  ) {
-    return extractPathOrFilePath(toolInput);
-  }
-
-  return [];
-}
-
-/**
- * 編集対象ツールの入力からファイルパスを取り出します。
- *
- * 旧Localハーネスは`filePath`を、コパイロットハーネスは`path`を使うため、
- * ツール名とキーの組み合わせが入れ替わっても取り漏れないように双方を確認する。
- *
- * @param {object} toolInput ツール入力
- * @returns {string[]} ファイルパス一覧
- */
-function extractPathOrFilePath(toolInput) {
-  const rawPath =
-    typeof toolInput.path === 'string' ? toolInput.path
-    : typeof toolInput.filePath === 'string' ? toolInput.filePath
-    : '';
-
-  return rawPath ? [rawPath] : [];
 }
 
 /**
@@ -370,7 +241,8 @@ await runHook('post-edit-auto-fix', async (payload) => {
     .filter((call) => config.toolNames.has(call.name))
     .flatMap((call) => extractEditedFiles(call.name, call.args))
     .map((filePath) => toRelativePath(filePath, workspaceCwd))
-    .filter(Boolean);
+    // 削除したファイルや移動元は、整形できないため除く
+    .filter((filePath) => filePath && existsSync(path.join(workspaceCwd, filePath)));
 
   if (editedFiles.length === 0 || config.rules.length === 0) {
     neutral();
