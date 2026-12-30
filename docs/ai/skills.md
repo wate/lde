@@ -1,7 +1,7 @@
 スキル一覧
 =========================
 
-このドキュメントは、`.github/skills/*/SKILL.md`で定義された83件のスキルを技術領域別に整理した一覧です。
+このドキュメントは、`.github/skills/*/SKILL.md`で定義された87件のスキルを技術領域別に整理した一覧です。
 各スキルの「できること」と「読み込みトリガー条件」を確認し、作業内容に適したスキルを選べます。
 
 技術領域別スキル一覧
@@ -46,6 +46,10 @@
       ビューポイントによるテーブルのグループ分けも行う
     - 読み込みトリガー:「tbls」「テーブル定義書」「ER図の関連」「カーディナリティ」「除外するテーブル」「ビューポイント」に言及された場合や、
       `.tbls.yml`の`include`・`exclude`・`comments`・`relations`・`viewpoints`を編集する場合
+- `voicevox`
+    - できること: 文章をVOICEVOXの声で合成し、MP3などで保存・再生する。
+      イントネーションの調整、読みの辞書登録、クレジット表記の確認も扱う
+    - 読み込みトリガー:「VOICEVOX」「ずんだもん」「読み上げ」「音声合成」「音声にして」に言及された場合
 - `web-search`
     - できること: ddgs CLIで検索し、元のページを開いて確かめてから、出典を添えて答える。
       ニュース・画像・動画の検索もできる
@@ -139,7 +143,7 @@
 ### 分析・設計系
 
 - `agent-creator`
-    - できること: GitHub Copilotのカスタムエージェント(`.agent.md`)を、
+    - できること: GitHub Copilot・Claude Code・OpenCodeのカスタムエージェントを、
       職種や専門領域ごとに新しく作る、または既存のものを直す。よく知らない職種は、
       ヒアリングと公開情報の裏付けで中身を固める
     - 読み込みトリガー:「エージェントを作って」「{職種}のエージェントが欲しい」「このエージェントを直して」と依頼された場合
@@ -455,7 +459,7 @@
 - `prompt-creator`・`proposal`・`refine`
 - `requirements`・`review`・`slide-structure`・`slide-workflow`・`summarize`・`svg-js`・`tasklist`・`tbls`
 - `technology-selection`・`terraform`・`test-data`・`testcase`・`toggl`
-- `ui-docs`・`unresolved-proposal`・`usecase`・`vulnerability-report`・`vulnerability-triage`・`web-search`
+- `ui-docs`・`unresolved-proposal`・`usecase`・`voicevox`・`vulnerability-report`・`vulnerability-triage`・`web-search`
 - `website-workflow`・`workplan`・`zensical`
 
 ### ワークフロースキル起点の選択
@@ -466,6 +470,6 @@
 まとめ
 -------------------------
 
-本一覧は、83件のスキルを4分類で網羅し、全スキルに「できること」と「読み込みトリガー条件」を記載しました。
+本一覧は、87件のスキルを4分類で網羅し、全スキルに「できること」と「読み込みトリガー条件」を記載しました。
 実作業では、まず利用シーンを決め、対応するワークフロー型または単機能型スキルを起点に選択します。
 この手順で、読み込み漏れと過剰読み込みの両方を抑制できます。
