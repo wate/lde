@@ -22,7 +22,7 @@ dangerous-command-block設定ガイド
 - `config.sample.jsonc`: 拒否・確認対象パターンの設定サンプル
     - 拡張子が`.jsonc`なのは、Copilotが`.github/hooks/`配下の`*.json`をフック定義として読むためです。
 
-設定は`config.jsonc`で上書きでき、省略時は`index.mjs`の内蔵既定値で動作します。
+設定は`config.jsonc`で上書きでき、省略時は`index.mjs`の内蔵既定値で動作します。  
 リポジトリには雛形として`config.sample.jsonc`を同梱しています。
 
 設定項目
@@ -30,7 +30,7 @@ dangerous-command-block設定ガイド
 
 ### denyPatternGroups
 
-一致したら自動的に拒否するパターンを、カテゴリーごとにまとめて定義します。
+一致したら自動的に拒否するパターンを、カテゴリーごとにまとめて定義します。  
 内蔵の既定値は次のカテゴリーです。パターンの実体は`index.mjs`と`config.sample.jsonc`を参照してください。
 
 - `broad-recursive-delete`: ルートやホームなどへの再帰削除(`rm -rf /`、`rm -fr ~`、`rm --recursive --force $HOME`など)
@@ -58,7 +58,7 @@ dangerous-command-block設定ガイド
 
 ### askPatternGroups
 
-一致したらユーザー確認を要求するパターンを、カテゴリーごとにまとめて定義します。
+一致したらユーザー確認を要求するパターンを、カテゴリーごとにまとめて定義します。  
 内蔵の既定値は次のカテゴリーです。
 
 - `local-recursive-delete`: 再帰削除(`rm -r`、`rm -rf`、`rm -Rf`など、フラグの順序を問わない)
@@ -73,7 +73,7 @@ dangerous-command-block設定ガイド
 - `docker-cleanup`: `docker down`、`docker rm`、`docker system prune`など
 - `package-publish`: `npm publish`、`composer publish`
 
-`config.jsonc`に同じカテゴリー名を書くと、そのカテゴリーの既定値を置き換えます。
+`config.jsonc`に同じカテゴリー名を書くと、そのカテゴリーの既定値を置き換えます。  
 既定値に追加したい場合は、新しいカテゴリー名で定義するか、`askPatterns`を使ってください。
 
 ### denyPatterns / askPatterns

@@ -16,9 +16,9 @@ session-context-inject設定ガイド
 - `config.sample.jsonc`: 注入対象ファイルの設定サンプル
     - 拡張子が`.jsonc`なのは、Copilotが`.github/hooks/`配下の`*.json`をフック定義として読むためです。
 
-設定は`config.jsonc`で指定します。
-`config.jsonc`が存在しない場合は、`.github/processes/index.md`を注入する内蔵既定値で動作します。
-このファイルがないプロジェクトでは、警告が出ます。
+設定は`config.jsonc`で指定します。  
+`config.jsonc`が存在しない場合は、`.github/processes/index.md`を注入する内蔵既定値で動作します。  
+このファイルがないプロジェクトでは、警告が出ます。  
 `config.sample.jsonc`を`config.jsonc`としてコピーし、`files`を注入したいファイルに書き換えてください。
 
 設定項目
@@ -26,12 +26,12 @@ session-context-inject設定ガイド
 
 ### files
 
-注入するファイルの一覧です。
+注入するファイルの一覧です。  
 ワークスペースからの相対パスまたは絶対パスで指定します。
 
 ### warnOnMissing
 
-存在しない、または空のファイルをスキップしたときに警告を返すかどうかの真偽値です。
+存在しない、または空のファイルをスキップしたときに警告を返すかどうかの真偽値です。  
 既定値は`true`です。
 
 判定ルール
@@ -41,13 +41,13 @@ session-context-inject設定ガイド
 2. 存在しない、または空のファイルはスキップすること
 3. 読み込めた本文を、トップレベルの`additionalContext`として注入すること
 
-`warnOnMissing`が`true`の場合、スキップしたファイルの警告を`additionalContext`に含めます。
+`warnOnMissing`が`true`の場合、スキップしたファイルの警告を`additionalContext`に含めます。  
 注入時は、各ファイルの本文を`<!-- ファイルパス -->`のコメント付きで連結します。
 
 ### 出力形式
 
-追加コンテキストは`{"additionalContext": "..."}`の形でトップレベルに返します。
-Copilotの`sessionStart`では、追加コンテキストだけが処理されます。
+追加コンテキストは`{"additionalContext": "..."}`の形でトップレベルに返します。  
+Copilotの`sessionStart`では、追加コンテキストだけが処理されます。  
 何も注入しない場合は空のJSONオブジェクトを返します。
 
 運用メモ
