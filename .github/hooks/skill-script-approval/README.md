@@ -6,7 +6,7 @@ skill-script-approval設定ガイド
 
 `skill-script-approval`は、Copilotの`PreToolUse`フックで補助スクリプトの自動承認可否を判定する設定です。
 
-対象は、`.github/skills/<skill-name>/scripts/`または`.github/skills/<skill-name>/assets/`配下にある実行ファイルです。
+対象は、`.github/skills/<skill-name>/scripts/`または`.github/skills/<skill-name>/assets/`配下にある実行ファイルです。  
 対象のディレクトリは設定で変えられます。
 
 構成
@@ -18,8 +18,8 @@ skill-script-approval設定ガイド
 - `config.sample.jsonc`: 許可する範囲を絞った設定の雛形。内容は`index.mjs`の内蔵既定値と同じです
     - 拡張子が`.jsonc`なのは、Copilotが`.github/hooks/`配下の`*.json`をフック定義として読むためです。
 
-`config.jsonc`がなければ、`index.mjs`の内蔵既定値で動作します。
-許可する範囲を広げる場合は、`config.sample.jsonc`を`config.jsonc`へコピーして編集します。
+`config.jsonc`がなければ、`index.mjs`の内蔵既定値で動作します。  
+許可する範囲を広げる場合は、`config.sample.jsonc`を`config.jsonc`へコピーして編集します。  
 書かなかった項目には、内蔵既定値を使います。
 
 設定項目
@@ -27,7 +27,7 @@ skill-script-approval設定ガイド
 
 ### trustedSkills
 
-自動承認するスキルを、スキルの置き場所ごとに指定します。
+自動承認するスキルを、スキルの置き場所ごとに指定します。  
 置き場所はプロジェクトルートからの相対パスで書き、許可するスキル名を配列で並べます。
 
 ```json
@@ -41,11 +41,11 @@ skill-script-approval設定ガイド
 
 この例では、`.github/skills`のすべてのスキルと、`.agents/skills`の`feedback`、`duckdb`、`e-`で始まるスキルを許可します。
 
-既定値では、`.github/skills`をすべて許可し、`.agents/skills`は`feedback`だけを許可します。
-`feedback`は、このフックの作者が[agent-skills](https://github.com/wate/agent-skills)で公開しているスキルです。
+既定値では、`.github/skills`をすべて許可し、`.agents/skills`は`feedback`だけを許可します。  
+`feedback`は、このフックの作者が[agent-skills](https://github.com/wate/agent-skills)で公開しているスキルです。  
 使わない場合は、`trustedSkills`から外せます。
 
-`.agents/skills`は外部のスキルをインストールする場所のため、ほかのスキルは中身を確かめたスキルだけを書き足します。
+`.agents/skills`は外部のスキルをインストールする場所のため、ほかのスキルは中身を確かめたスキルだけを書き足します。  
 このフックが許可しないスクリプトの実行は、ほかのフックが許可しない限り、通常どおり確認が出ます。
 
 スキル名には、次の書き方を使えます。
@@ -55,40 +55,40 @@ skill-script-approval設定ガイド
 - `"z?"`: `z`+1文字のスキルを対象にします
 - `"zx"`: 特定のスキルだけを対象にします
 
-`trustedSkills`を書くと、既定値は置き換わります。
+`trustedSkills`を書くと、既定値は置き換わります。  
 書かなかった置き場所のスキルは許可されません。
 
-以前の`trustedSkillNames`は使えません。
+以前の`trustedSkillNames`は使えません。  
 残っている場合は警告を出し、`trustedSkills`を書くまで何も許可しません。
 
 ### excludedSkillNames
 
-自動承認から外すスキル名を指定します。
-`trustedSkills`より優先し、すべての置き場所に共通で効きます。
+自動承認から外すスキル名を指定します。  
+`trustedSkills`より優先し、すべての置き場所に共通で効きます。  
 同じワイルドカードを使えます。
 
-既定値は次の2つです。
-このフックの作者が使っているスキルで、同じ名前のスキルがなければ影響しません。
+既定値は次の2つです。  
+このフックの作者が使っているスキルで、同じ名前のスキルがなければ影響しません。  
 どちらも引数で渡したものを実行するため、許可すると、ほかのフックの判定を迂回して任意のコマンドを動かせます。
 
 - `devcontainer`: `exec`に渡したコマンドをコンテナの中で実行します
 - `svg-js`: `--browser`に渡した実行ファイルを起動します
 
-同じように任意のコマンドを実行できるスキルを足したときは、ここにも書き足します。
+同じように任意のコマンドを実行できるスキルを足したときは、ここにも書き足します。  
 既定値は置き換わるため、上の2つも残してください。
 
 ### trustedLocations
 
 自動承認の対象にするディレクトリ名を指定します。
 
-既定値は`scripts`だけです。
+既定値は`scripts`だけです。  
 `assets/`に実行ファイルを置くスキルも対象にする場合は、`assets`を書き足します。
 
 ### trustedExtensions
 
 自動承認するファイル拡張子を指定します。
 
-既定値は`.mjs`だけです。
+既定値は`.mjs`だけです。  
 ほかの言語のスクリプトを使う場合は、`.js`、`.sh`、`.py`、`.php`、`.rb`などを書き足します。
 
 判定ルール

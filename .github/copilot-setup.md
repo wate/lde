@@ -28,24 +28,24 @@ GitHub Copilot設定ガイド
 
 ### 任意で追加できるもの
 
-次のものは任意です。
+次のものは任意です。  
 既存の運用があるプロジェクトでは、そのまま流用できます。
 
 - `copilot-instructions.md`: 全作業に常時適用される協働方針です。
 - `instructions/`: ファイル種別に応じて自動適用される規約です。
-- スキル: `feedback`などのスキルを[agent-skills](https://github.com/wate/agent-skills)で公開しています。フックはスキルがなくても動きます。
+- スキル: `feedback`などのスキルを[agent-skills](https://github.com/wate/agent-skills)で公開しています。フックはスキルがなくても動きます。  
   `.agents/skills/`に`feedback`を入れると、同梱のスクリプトを`skill-script-approval`が既定で自動承認します。
-- チケット管理: `processes/`の手順は、作業をチケットで管理する前提です。
-  使っている課題管理ツールがなければ、Markdownでチケットを管理する[MD-Ticket](https://github.com/wate/MD-Ticket)を使えます。
+- チケット管理: `processes/`の手順は、作業をチケットで管理する前提です。  
+  使っている課題管理ツールがなければ、Markdownでチケットを管理する[MD-Ticket](https://github.com/wate/MD-Ticket)を使えます。  
   AIエージェントがチケットを直接読み書きできます。
 
-各部品の書式や探索ルールはVS Codeが定めています。
+各部品の書式や探索ルールはVS Codeが定めています。  
 参照先のURLは、末尾の「公式ドキュメント」にまとめています。
 
 収録しているフック
 -------------------------
 
-`hooks/`には、次のフックがあります。
+`hooks/`には、次のフックがあります。  
 設定ファイルを置かない場合は、それぞれの既定値で動きます。
 
 セッションの開始時と編集後に動くフックです。
@@ -65,18 +65,18 @@ GitHub Copilot設定ガイド
 - [trusted-directory-script-approval](hooks/trusted-directory-script-approval/README.md): `bin`と`scripts`にあるスクリプトを自動承認します。
 - [web-fetch-approval](hooks/web-fetch-approval/README.md): 許可したURLの取得を自動承認します。
 
-使わないフックは、`hooks/<フック名>.json`と`hooks/<フック名>/`を消すと外せます。
+使わないフックは、`hooks/<フック名>.json`と`hooks/<フック名>/`を消すと外せます。  
 設定の決まりなど、全体に共通する説明は[hooks運用ガイド](hooks/README.md)にあります。
 
 仕組み
 -------------------------
 
-`processes/`はVS Codeの公式機能ではありません。
+`processes/`はVS Codeの公式機能ではありません。  
 本リポジトリが独自に用意した作業手順書の置き場です。
 
 ### 索引の注入
 
-フックを使い、セッション開始時に索引をシステムプロンプト相当の文脈へ注入します。
+フックを使い、セッション開始時に索引をシステムプロンプト相当の文脈へ注入します。  
 注入された索引を起点に、開発時に必要なドキュメントを読み込ませます。
 
 ```mermaid
@@ -96,13 +96,13 @@ flowchart LR
 4. Copilotがその内容を会話コンテキストへ挿入します。
 5. エージェントは索引を手がかりに、作業内容へ該当するプロセスを読み込みます。
 
-注入の既定値は`processes/index.md`です。
+注入の既定値は`processes/index.md`です。  
 索引には振り分けの情報だけを置き、ドキュメント本体は必要になってから読ませます。
 
 ### 設定の変更
 
-注入する対象は`hooks/session-context-inject/config.jsonc`で指定します。
-`config.jsonc`が無い場合は、内蔵の既定値で`processes/index.md`を注入します。
+注入する対象は`hooks/session-context-inject/config.jsonc`で指定します。  
+`config.jsonc`が無い場合は、内蔵の既定値で`processes/index.md`を注入します。  
 設定項目の詳細は[設定ガイド](hooks/session-context-inject/README.md)を参照してください。
 
 ### 動作の前提
@@ -116,11 +116,11 @@ flowchart LR
 編集後の自動整形
 -------------------------
 
-`hooks/post-edit-auto-fix.json`は、ファイル編集の直後に整形コマンドを実行するフックです。
+`hooks/post-edit-auto-fix.json`は、ファイル編集の直後に整形コマンドを実行するフックです。  
 `postToolUse`で起動し、編集されたファイルのうち`glob`に一致するものへコマンドを適用します。
 
-自動整形を有効にするには、`hooks/post-edit-auto-fix/config.sample.jsonc`を同じディレクトリへ`config.jsonc`としてコピーします。
-コピーした後、導入先のツールに合わせて書き換えてください。
+自動整形を有効にするには、`hooks/post-edit-auto-fix/config.sample.jsonc`を同じディレクトリへ`config.jsonc`としてコピーします。  
+コピーした後、導入先のツールに合わせて書き換えてください。  
 `config.jsonc`が無い場合は、ファイルを書き換えず、警告も表示しません。
 
 このフックだけを使う場合は、次の3つをコピーします。
@@ -143,14 +143,14 @@ flowchart LR
 変更時の注意
 -------------------------
 
-**注意**: `processes/index.md`は毎セッション注入されます。
+**注意**: `processes/index.md`は毎セッション注入されます。  
 内容を厚くすると、コンテキストを圧迫します。
 
 - 索引には振り分けの情報だけを置き、詳細は各プロセスファイルへ書きます。
 - 注入対象を増やす場合は`config.jsonc`で指定します。
 - 索引が無いと条件付き参照が働かないため、索引から各プロセスへの導線を維持します。
 
-**注意**: `post-edit-auto-fix`のルールは、編集直後にファイルを書き換えます。
+**注意**: `post-edit-auto-fix`のルールは、編集直後にファイルを書き換えます。  
 意図しない変更を避けるため、`excludeGlobs`で対象を絞ってください。
 
 関連リンク

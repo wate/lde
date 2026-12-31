@@ -4,19 +4,19 @@ hooks運用ガイド
 概要
 -------------------------
 
-このディレクトリでは、GitHub Copilotのフック設定を管理します。
-1つのフックは、`.github/hooks/<name>.json`(イベント定義)と`.github/hooks/<name>/`(判定ロジックと設定)の組で構成します。
+このディレクトリでは、GitHub Copilotのフック設定を管理します。  
+1つのフックは、`.github/hooks/<name>.json`(イベント定義)と`.github/hooks/<name>/`(判定ロジックと設定)の組で構成します。  
 Copilotは`.github/hooks/`配下の`*.json`を自動で読み込むため、登録作業は不要です。
 
-判定ロジックを`.github/hooks/`の外に置くフックもあります。
-その場合、`*.json`の`command`がスキルなどに同梱したスクリプトを指し、
+判定ロジックを`.github/hooks/`の外に置くフックもあります。  
+その場合、`*.json`の`command`がスキルなどに同梱したスクリプトを指し、  
 `.github/hooks/`配下に同名のディレクトリはありません。
 
-現行のフック設定はCopilot形式の`version: 1`とcamelCaseイベント名を使います。
-PascalCaseイベント名は互換形式として受理される場合がありますが、VS CodeではLocal形式として非推奨表示されます。
+現行のフック設定はCopilot形式の`version: 1`とcamelCaseイベント名を使います。  
+PascalCaseイベント名は互換形式として受理される場合がありますが、VS CodeではLocal形式として非推奨表示されます。  
 移行時はイベント名だけでなく、スクリプトの入出力形式も確認してください。
 
-設定は`config.jsonc`で上書きでき、省略時は各フックの内蔵既定値で動作します。
+設定は`config.jsonc`で上書きでき、省略時は各フックの内蔵既定値で動作します。  
 他プロジェクトへ流用するときは、`config.sample.jsonc`を雛形にします。
 
 設定ファイルの拡張子
@@ -24,19 +24,19 @@ PascalCaseイベント名は互換形式として受理される場合があり�
 
 `config.jsonc`と`config.sample.jsonc`は、拡張子を`.jsonc`にします。
 
-VS Codeは`.github/hooks/`の配下を再帰的に探索し、`*.json`をフック定義として読みます。
-設定ファイルを`config.json`にすると、フック定義ではないため`Invalid hook configuration`が記録されます。
-拡張子を`.jsonc`にすると探索対象から外れるため、この記録は出ません。
+VS Codeは`.github/hooks/`の配下を再帰的に探索し、`*.json`をフック定義として読みます。  
+設定ファイルを`config.json`にすると、フック定義ではないため`Invalid hook configuration`が記録されます。  
+拡張子を`.jsonc`にすると探索対象から外れるため、この記録は出ません。  
 フック定義そのもの(`.github/hooks/<name>.json`)は`.json`のままにします。
 
-中身は純粋なJSONとして書きます。
-拡張子は`.jsonc`ですがコメントには対応せず、読み込みは`JSON.parse`で行うためです。
+中身は純粋なJSONとして書きます。  
+拡張子は`.jsonc`ですがコメントには対応せず、読み込みは`JSON.parse`で行うためです。  
 コメントを書くと設定の読み込みに失敗します。
 
 ハーネス別のペイロード
 -------------------------
 
-現行のCopilot形式はcamelCaseイベント名に対応するcamelCaseの入力キーを使います。
+現行のCopilot形式はcamelCaseイベント名に対応するcamelCaseの入力キーを使います。  
 フックが動かなくなったときは、実行環境とイベント別の入力を確認してください。
 
 ### 現行Copilot形式
@@ -61,43 +61,46 @@ VS Codeは`.github/hooks/`の配下を再帰的に探索し、`*.json`をフッ�
 
 ### セッション開始時の出力形式
 
-`sessionStart`の追加コンテキストは、トップレベルの`additionalContext`で返します。
-`hookSpecificOutput`の入れ子で返した出力は、`events.jsonl`の`hook.end`に残りません。
+`sessionStart`の追加コンテキストは、トップレベルの`additionalContext`で返します。  
+`hookSpecificOutput`の入れ子で返した出力は、`events.jsonl`の`hook.end`に残りません。  
 トップレベルで返した出力は`output`に残るため、後から挙動を確認できます。
 
-現行のCopilot形式では、`preToolUse`の判定をトップレベルの`permissionDecision`で返します。
+現行のCopilot形式では、`preToolUse`の判定をトップレベルの`permissionDecision`で返します。  
 新しいイベントを扱うときは、公式のイベント別出力仕様を確認します。
 
 ### イベント名の記法と、定義を足した後の確かめ方
 
-現行設定ではcamelCaseイベント名を使い、PascalCaseとの二重定義を避けてください。
-同じイベントを複数の記法で定義すると、1回の呼び出しで2回実行されます。
+現行設定ではcamelCaseイベント名を使い、PascalCaseとの二重定義を避けてください。  
+同じイベントを複数の記法で定義すると、1回の呼び出しで2回実行されます。  
 VS Codeの移行ガイドはPascalCaseをLocal形式として非推奨扱いにしています。
 
-`toolNames`は、実際に届くツール名に合わせます。
-ターミナルは`bash`、ファイルの作成は`create`、編集は`edit`で届きます。
+`toolNames`は、実際に届くツール名に合わせます。  
+ターミナルは`bash`、ファイルの作成は`create`、編集は`edit`で届きます。  
 ターミナル系の判定は`lib/hook-io.mjs`の`isTerminalTool`が行い、`Bash`と`bash`の両方を受け付けます。
 
-移行後は、許可・確認・拒否の出力、追加コンテキスト、エラー時の挙動を代表ケースで確認します。
+移行後は、許可・確認・拒否の出力、追加コンテキスト、エラー時の挙動を代表ケースで確認します。  
 イベント名の変更は入力ペイロード形式にも関係するため、イベント別の入力キーも確かめてください。
 
 ### 確認要求は承認ポリシーの影響を受ける
 
-`ask`は`permission.requested`として承認要求を出します。
-確認ダイアログが表示されるかは、ホストの承認ポリシーがその要求を自動承認するかで決まります。
+`ask`は`permission.requested`として承認要求を出します。  
+確認ダイアログが表示されるかは、ホストの承認ポリシーがその要求を自動承認するかで決まります。  
 `deny`は承認ポリシーに関係なく止まります。
 
-そのため、確認要求の動作は承認ポリシーをそろえたうえで確かめます。
-切り分けは、セッションの`events.jsonl`で行います。
+そのため、確認要求の動作は承認ポリシーをそろえたうえで確かめます。  
+切り分けは、セッションの`events.jsonl`で行います。  
 `permission.requested`の`kind: hook`と、対応する`permission.completed`の`decisionSource`を突き合わせます。
 
-公式の対応表は[GitHub Copilot hooks reference](https://docs.github.com/ja/copilot/reference/hooks-reference)を参照してください。
+公式の対応表は、次の資料にあります。
+
+- [GitHub Copilot hooks reference](https://docs.github.com/ja/copilot/reference/hooks-reference)
+
 表にないツール名で発火しない場合は、この対応表と各フックの`toolNames`の突合が切り分けの起点になります。
 
 共通モジュールとテスト
 -------------------------
 
-各フックは、共通処理を`.github/hooks/lib/`から読み込みます。
+各フックは、共通処理を`.github/hooks/lib/`から読み込みます。  
 他プロジェクトへ流用するときは、`lib/`も一緒にコピーしてください。
 
 - `lib/hook-io.mjs`: 標準入力の読み取り、判定結果の出力、失敗時に判定せず通常の承認フローへ委ねる処理
@@ -107,18 +110,18 @@ VS Codeの移行ガイドはPascalCaseをLocal形式として非推奨扱いに�
 - `lib/script-command.mjs`: スクリプト実行コマンドの解析。スクリプトのパスを取り出し、後処理が`tail`、`head`、`grep`、`wc`、`jq`のいずれか1つへのパイプに限られることを確認します
 - `lib/url-pattern.mjs`: URLのパターンの解釈と一致判定。ホストのサブドメインの`*`と、パスの`*`を扱います
 
-`lib/hook-io.mjs`は旧形式やClaude互換形式のペイロードも受け取るため、一部の旧キーも処理します。
+`lib/hook-io.mjs`は旧形式やClaude互換形式のペイロードも受け取るため、一部の旧キーも処理します。  
 この入力互換性は、フック設定でLocal形式を使う理由にはなりません。
 
-承認系フックの判定は、`tests/hooks.test.mjs`で回帰テストします。
+承認系フックの判定は、`tests/hooks.test.mjs`で回帰テストします。  
 フックを実プロセスとして起動して判定を検証するため、内部実装を変更しても同じテストを使えます。
 
 ```bash
 node --test .github/hooks/tests/hooks.test.mjs
 ```
 
-判定を変更したときは、対応するテストケースも追加してください。
-`tests/hooks.test.mjs`は、一時フォルダーに雛形の設定と仮のスクリプトを置いて動かすため、どのプロジェクトでも実行できます。
+判定を変更したときは、対応するテストケースも追加してください。  
+`tests/hooks.test.mjs`は、一時フォルダーに雛形の設定と仮のスクリプトを置いて動かすため、どのプロジェクトでも実行できます。  
 自分のプロジェクトの`config.jsonc`を確かめるテストは、別のファイル(`tests/project.test.mjs`など)に分けます。
 
 共有の考え方
@@ -137,13 +140,13 @@ node --test .github/hooks/tests/hooks.test.mjs
 
 ### ツール依存の大きいフック
 
-整形や自動修正で使うツールは、環境ごとに異なります。
-そのためフック本体だけを共有し、実行するコマンドは`config.jsonc`でプロジェクトごとに定めます。
+整形や自動修正で使うツールは、環境ごとに異なります。  
+そのためフック本体だけを共有し、実行するコマンドは`config.jsonc`でプロジェクトごとに定めます。  
 他プロジェクトへ流用するときは、汎用コマンドを記した`config.sample.jsonc`を雛形にします。
 
 ### 共有しないフック
 
-重いテストの実行や、個人の好みが強く出る通知・補助処理は、共有の必須セットには含めません。
+重いテストの実行や、個人の好みが強く出る通知・補助処理は、共有の必須セットには含めません。  
 必要に応じて各自がローカル設定として作成します。
 
 フックを追加するときの確認
@@ -161,7 +164,7 @@ node --test .github/hooks/tests/hooks.test.mjs
 
 フックは増やしすぎると挙動が分かりづらくなります。
 
-そのため、このディレクトリでは共有すべき最小限を維持し、
+そのため、このディレクトリでは共有すべき最小限を維持し、  
 便利系の自動化は必要に応じて各自で拡張する運用を基本とします。
 
 参考リンク
@@ -174,9 +177,9 @@ node --test .github/hooks/tests/hooks.test.mjs
 実測記録
 -------------------------
 
-フックの挙動は実行環境によって変わるため、観測した結果を日付ごとにまとめます。
-環境は、macOSのVS Codeで動くGitHub Copilotのエージェント(`copilotVersion`は`1.0.114-unstable`)です。
-ほかの版では、結果が異なることもあります。
+フックの挙動は実行環境によって変わるため、観測した結果を日付ごとにまとめます。  
+環境は、macOSのVS Codeで動くGitHub Copilotのエージェント(`copilotVersion`は`1.0.114-unstable`)です。  
+ほかの版では、結果が異なることもあります。  
 本文に挙動を書く場合は、根拠をこの節に置きます。
 
 ### 2026-12-01
