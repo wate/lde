@@ -35,6 +35,9 @@ GitHub Copilot設定ガイド
 - `instructions/`: ファイル種別に応じて自動適用される規約です。
 - スキル: `feedback`などのスキルを[agent-skills](https://github.com/wate/agent-skills)で公開しています。フックはスキルがなくても動きます。
   `.agents/skills/`に`feedback`を入れると、同梱のスクリプトを`skill-script-approval`が既定で自動承認します。
+- チケット管理: `processes/`の手順は、作業をチケットで管理する前提です。
+  使っている課題管理ツールがなければ、Markdownでチケットを管理する[MD-Ticket](https://github.com/wate/MD-Ticket)を使えます。
+  AIエージェントがチケットを直接読み書きできます。
 
 各部品の書式や探索ルールはVS Codeが定めています。
 参照先のURLは、末尾の「公式ドキュメント」にまとめています。
