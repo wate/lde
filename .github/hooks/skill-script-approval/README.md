@@ -4,7 +4,7 @@ skill-script-approval設定ガイド
 概要
 -------------------------
 
-`skill-script-approval`は、Copilotの`PreToolUse`フックで補助スクリプトの自動承認可否を判定する設定です。
+`skill-script-approval`は、Copilotの`preToolUse`フックで補助スクリプトの自動承認可否を判定する設定です。
 
 対象は、`.github/skills/<skill-name>/scripts/`または`.github/skills/<skill-name>/assets/`配下にある実行ファイルです。  
 対象のディレクトリは設定で変えられます。

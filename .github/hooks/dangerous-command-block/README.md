@@ -4,7 +4,7 @@ dangerous-command-block設定ガイド
 概要
 -------------------------
 
-`dangerous-command-block`は、Copilotの`PreToolUse`フックで危険なターミナルコマンドを拒否または確認要求するための設定です。
+`dangerous-command-block`は、Copilotの`preToolUse`フックで危険なターミナルコマンドを拒否または確認要求するための設定です。
 
 想定用途は次の通りです。
 
