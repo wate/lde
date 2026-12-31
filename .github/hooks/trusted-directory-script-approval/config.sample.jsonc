@@ -1,0 +1,15 @@
+{
+  "trustedDirectories": [
+    "bin",
+    "scripts"
+  ],
+  "trustedExtensions": [
+    "",
+    ".mjs",
+    ".js",
+    ".sh",
+    ".py",
+    ".php",
+    ".rb"
+  ]
+}

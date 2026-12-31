@@ -1,0 +1,107 @@
+{
+  "allowedCommandPatterns": [
+    "^rg(?:\\s|$)",
+    "^ls(?:\\s|$)",
+    "^cat\\s",
+    "^grep\\s",
+    "^head(?:\\s|$)",
+    "^tail(?:\\s|$)",
+    "^wc(?:\\s|$)",
+    "^sort(?:\\s|$)",
+    "^uniq(?:\\s|$)",
+    "^cut\\s",
+    "^tr\\s",
+    "^jq\\s",
+    "^awk\\s",
+    "^diff\\s",
+    "^(?:\\./)?(?:node_modules/\\.bin/)?(?:markdownlint|textlint)(?:\\s|$)",
+    "^find\\s",
+    "^which\\s",
+    "^echo\\s",
+    "^printf\\s",
+    "^test(?:\\s|$)",
+    "^true(?:\\s|$)",
+    "^read(?:\\s|$)",
+    "^command\\s+-[vV](?:\\s|$)",
+    "^mkdir\\s",
+    "^touch\\s",
+    "^cp\\s",
+    "^git\\s+status(?:\\s|$)",
+    "^git\\s+log(?:\\s|$)",
+    "^git\\s+diff(?:\\s|$)",
+    "^git\\s+branch(?:\\s+(?:-a|-r|-v+|--list|--show-current))*\\s*$",
+    "^npm\\s+(?:run|test|ls|outdated|view|audit(?!\\s+fix))(?:\\s|$)",
+    "^yarn\\s+(?:run|test)(?:\\s|$)",
+    "^composer\\s+(?:test|validate|show|outdated)(?:\\s|$)"
+  ],
+  "projectRootCommandPatterns": [
+    "^(?:node|php|python3?)\\s+(?:\\./)?(?:bin|scripts|\\.github/hooks)/(?!\\S*\\.\\.)[\\w./-]+(?:\\s|$)"
+  ],
+  "scannedScriptDirectories": [],
+  "inlineInterpreters": {
+    "node": [
+      "-e",
+      "--eval",
+      "-p",
+      "--print"
+    ],
+    "python3": [
+      "-c"
+    ],
+    "python": [
+      "-c"
+    ],
+    "php": [
+      "-r"
+    ]
+  },
+  "commandArgumentDenyPatterns": {
+    "find": [
+      "\\s-(?:delete|exec|execdir|ok|okdir|fprint\\w*|fls)\\b"
+    ],
+    "awk": [
+      "\\bsystem\\s*\\(",
+      "\\bgetline\\b",
+      "\\|&|\\|\\s*\"",
+      ">>?\\s*\"",
+      "\\s-f\\s"
+    ],
+    "markdownlint": [
+      "\\s(?:--fix|-f)(?:\\s|$)"
+    ],
+    "textlint": [
+      "\\s--fix(?:\\s|$)"
+    ],
+    "cp": [
+      "\\s[\"']?(?:~|\\$|/(?!tmp/|dev/null))",
+      "\\s[\"']?(?:\\./)*(?:\\.github/(?:skills|agents)|\\.github/?|\\.agents)(?:/[^\\s\"']*)?[\"']?(?:\\s+(?:-\\S+|\\d*>\\s*\\S+))*\\s*$",
+      "\\.\\.(?:/|[\"\\'\\s]|$)",
+      "\\.github/(?:hooks|instructions|processes)\\b|(?:^|[\\s\"\\'/])\\.(?:git|vscode|devcontainer|env)(?:[/.\"\\'\\s]|$)",
+      "\\s(?:-[A-Za-z]*t|--target-directory)",
+      "\\s[\"']?(?:\\./?)+[\"']?(?:\\s+(?:-\\S+|\\d*>\\s*\\S+))*\\s*$"
+    ],
+    "touch": [
+      "\\s[\"']?(?:~|\\$|/(?!tmp/|dev/null))",
+      "\\.\\.(?:/|[\"\\'\\s]|$)",
+      "\\.github/(?:hooks|instructions|processes)\\b|(?:^|[\\s\"\\'/])\\.(?:git|vscode|devcontainer|env)(?:[/.\"\\'\\s]|$)"
+    ],
+    "mkdir": [
+      "\\s[\"']?(?:~|\\$|/(?!tmp/|dev/null))",
+      "\\.\\.(?:/|[\"\\'\\s]|$)",
+      "\\.github/(?:hooks|instructions|processes)\\b|(?:^|[\\s\"\\'/])\\.(?:git|vscode|devcontainer|env)(?:[/.\"\\'\\s]|$)"
+    ],
+    "sort": [
+      "\\s(?:-[A-Za-z]*o|--o|--comp)"
+    ],
+    "uniq": [
+      "^\\S+(?:\\s+-\\S+)*\\s+[^-\\s]\\S*\\s+(?!\\d*>|-)\\S"
+    ],
+    "rg": [
+      "\\s--(?:pre|hostname-bin)(?:[=\\s]|$)"
+    ],
+    "git": [
+      "^git\\s+(?:diff|log)\\b[\\s\\S]*\\s--(?:out|ext-diff)"
+    ]
+  },
+  "wrapperCommands": {}
+}

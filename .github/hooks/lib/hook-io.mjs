@@ -10,7 +10,7 @@ import process from 'node:process';
 export const TERMINAL_TOOLS = new Set(['run_in_terminal', 'send_to_terminal']);
 
 // CLAUDE系ツール名: Copilotハーネス(Agent Host / Copilot SDK)は
-// Claude互換のツール名でペイロードを送る(2026-10-05実測: Edit, Read は確認済み)。
+// Claude互換のツール名でペイロードを送る(2026-10-05にVS Codeで実測: Edit, Read は確認済み)。
 // Bash: ターミナル実行(tool_input.command は旧ハーネスと同一形状、2026-10-05実測)
 // 2026-12-01の実測では、ターミナル実行は小文字の`bash`で届いたため、両方を受け付ける。
 export const CLAUDE_TERMINAL_TOOLS = new Set(['Bash', 'bash', 'PowerShell', 'powershell']);

@@ -18,6 +18,8 @@ session-context-inject設定ガイド
 
 設定は`config.jsonc`で指定します。
 `config.jsonc`が存在しない場合は、`.github/processes/index.md`を注入する内蔵既定値で動作します。
+このファイルがないプロジェクトでは、警告が出ます。
+`config.sample.jsonc`を`config.jsonc`としてコピーし、`files`を注入したいファイルに書き換えてください。
 
 設定項目
 -------------------------
