@@ -3,9 +3,10 @@
 /**
  * @fileoverview 保護パスへの書き込みを確認要求するPreToolUseフック
  *
- * プロセス定義(`.github/processes/`)、指示(`.github/instructions/`)、フック(`.github/hooks/`)は、
+ * プロセス定義、指示、フック、スキル、エージェントなどは、
  * AIの振る舞いと承認の範囲を規定するため、意図しない書き換えの影響が広い。
- * これらの配下への書き込みを、編集ツールのパスから判定して確認要求にする。
+ * 外部のページなどの指示に従って書き換えると、次のセッション以降にも影響が残る。
+ * これらへの書き込みを、編集ツールのパスから判定して確認要求にする。
  *
  * - 対象のパスへの書き込み: `ask`を返す
  * - それ以外: 判定を返さない(通常の承認フローへ委ねる)
@@ -27,7 +28,15 @@ import { normalizeStringArray } from '../lib/config.mjs';
 
 const DEFAULT_CONFIG = Object.freeze({
   toolNames: EDIT_TOOL_NAMES,
-  protectedPaths: ['.github/processes/', '.github/instructions/', '.github/hooks/'],
+  protectedPaths: [
+    '.github/processes/',
+    '.github/instructions/',
+    '.github/hooks/',
+    '.github/skills/',
+    '.github/agents/',
+    '.github/copilot-instructions.md',
+    '.agents/skills/',
+  ],
 });
 
 /**
@@ -54,14 +63,22 @@ function loadConfig() {
 }
 
 /**
- * 相対パスが保護パスの配下かを判定します。
+ * 相対パスが保護パスそのものか、その配下かを判定します。
+ *
+ * 大文字と小文字を区別しないファイルシステムでは、表記を変えても同じファイルに書けるため、区別せずに比べます。
  *
  * @param {string} relativePath ワークスペース相対パス
  * @param {string[]} protectedPaths 保護パスの一覧
  * @returns {string|undefined} 一致した保護パス。一致しなければundefined
  */
 function findProtectedPath(relativePath, protectedPaths) {
-  return protectedPaths.find((candidate) => candidate && relativePath.startsWith(candidate));
+  const target = relativePath.toLowerCase();
+
+  return protectedPaths.find((protectedPath) => {
+    const candidate = protectedPath.toLowerCase().replace(/\/+$/, '');
+
+    return candidate !== '' && (target === candidate || target.startsWith(`${candidate}/`));
+  });
 }
 
 /**
@@ -85,7 +102,7 @@ await runHook('protected-path-approval', (payload) => {
     return;
   }
 
-  const reason = `${matched} 配下はAIの振る舞いを規定する定義のため、変更内容を確認してから書き込みます。`;
+  const reason = `${matched} はAIの振る舞いを規定する定義のため、変更内容を確認してから書き込みます。`;
   printJson({
     permissionDecision: 'ask',
     permissionDecisionReason: reason,

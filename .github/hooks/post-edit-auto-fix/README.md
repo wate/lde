@@ -17,8 +17,10 @@ post-edit-auto-fix設定ガイド
     - 拡張子が`.jsonc`なのは、Copilotが`.github/hooks/`配下の`*.json`をフック定義として読むためです。
 - `README.md`: この設定ガイド
 
-配布するのは`index.mjs`、`config.sample.jsonc`、`README.md`の3ファイルと、  
-フック定義の`../post-edit-auto-fix.json`です。
+ほかのプロジェクトで使う場合は、このディレクトリのほかに次の2つもコピーします。
+
+- `../post-edit-auto-fix.json`: フック定義
+- `../lib/`: フックの共通処理。ないとフックが起動しません
 
 自動整形を有効にするには、`config.sample.jsonc`を同じディレクトリへ`config.jsonc`としてコピーし、  
 導入先のツールに合わせて書き換えてください。

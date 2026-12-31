@@ -1,0 +1,20 @@
+{
+  "trustedSkills": {
+    ".github/skills": [
+      "*"
+    ],
+    ".agents/skills": [
+      "feedback"
+    ]
+  },
+  "excludedSkillNames": [
+    "devcontainer",
+    "svg-js"
+  ],
+  "trustedLocations": [
+    "scripts"
+  ],
+  "trustedExtensions": [
+    ".mjs"
+  ]
+}

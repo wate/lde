@@ -14,8 +14,8 @@ const DEFAULT_CONFIG = Object.freeze({
 });
 
 /**
- * config.jsonの`files`配列・`warnOnMissing`真偽値を読み込み、正規化します。
- * config.jsonが存在しない、またはパースに失敗した場合はDEFAULT_CONFIGを使用します。
+ * config.jsoncの`files`配列・`warnOnMissing`真偽値を読み込み、正規化します。
+ * config.jsoncが存在しない、またはパースに失敗した場合はDEFAULT_CONFIGを使用します。
  *
  * @returns {{ files: string[], warnOnMissing: boolean }} 正規化済み設定
  */

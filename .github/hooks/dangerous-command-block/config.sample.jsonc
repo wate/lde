@@ -1,0 +1,73 @@
+{
+  "denyPatternGroups": {
+    "broad-recursive-delete": [
+      "(?:^|[\\s;&|(])rm\\s+(?:-{1,2}[A-Za-z][A-Za-z-]*\\s+)*(?:-[A-Za-z]*[rR][A-Za-z]*|--recursive)\\s+(?:-{1,2}[A-Za-z][A-Za-z-]*\\s+)*(?:/\\*?|~/?|\\$(?:HOME|PWD)/?|\\$\\{(?:HOME|PWD)\\}/?)(?:\\s|$)",
+      "(?:^|[\\s;&|(])rm\\s[^\\n]*--no-preserve-root"
+    ],
+    "privilege-escalation": [
+      "(?:^|[\\s;&|(])(?:sudo|doas)\\s+"
+    ],
+    "forced-history-rewrite": [
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*push\\s(?:[^\\n;&|]*\\s)?(?:(?:--force(?:-with-lease|-if-includes)?(?:=\\S+)?|-[A-Za-z]*f[A-Za-z]*)(?:\\s|$)|\\+\\S)"
+    ],
+    "unsafe-remote-execution": [
+      "(?:^|[\\s;&|(])(?:curl|wget)[^\\n|]*\\|\\s*(?:sudo\\s+)?(?:sh|bash|zsh|python3?|node|perl|ruby|php)(?:\\s|$)",
+      "\\$\\(\\s*(?:curl|wget)\\s",
+      "`\\s*(?:curl|wget)\\s"
+    ],
+    "disk-destruction": [
+      "(?:^|[\\s;&|(])dd\\s+if=",
+      "(?:^|[\\s;&|(])dd\\s+[^\\n]*\\bof=/dev/",
+      "(?:^|[\\s;&|(])mkfs(?:\\.[A-Za-z0-9_+-]+)?\\s",
+      "(?:^|[\\s;&|(])wipefs\\s",
+      ">\\s*/dev/(?:sd|nvme|disk|hd)"
+    ],
+    "permission-destruction": [
+      "(?:^|[\\s;&|(])ch(?:mod|own)\\s+(?:\\S+\\s+)*?(?:-[A-Za-z]*R[A-Za-z]*|--recursive)\\s+(?:\\S+\\s+)*?(?:/\\*?|~/?|\\$(?:HOME|PWD)/?|\\$\\{(?:HOME|PWD)\\}/?)(?:\\s|$)"
+    ],
+    "system-stop": [
+      "(?:^|[\\s;&|(])(?:shutdown|reboot|halt|poweroff)(?:\\s|$)",
+      "(?:^|[\\s;&|(])init\\s+[06](?:\\s|$)"
+    ],
+    "fork-bomb": [
+      ":\\(\\)\\s*\\{"
+    ]
+  },
+  "askPatternGroups": {
+    "local-recursive-delete": [
+      "(?:^|[\\s;&|(])rm\\s+(?:-{1,2}[A-Za-z][A-Za-z-]*\\s+)*(?:-[A-Za-z]*[rR][A-Za-z]*|--recursive)(?:\\s|$)"
+    ],
+    "find-delete": [
+      "(?:^|[\\s;&|(])find\\s[^\\n;&|]*\\s-(?:delete|exec(?:dir)?\\s+rm|fprint)"
+    ],
+    "git-push": [
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*push(?:\\s|$)"
+    ],
+    "git-destructive": [
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*reset\\s+[^\\n;&|]*--hard(?:\\s|$)",
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*clean\\s+[^\\n;&|]*-[A-Za-z]*[fdx]",
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*checkout\\s+(?:--\\s+)?\\.(?:\\s|$)",
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*restore\\s+(?:[^\\n;&|]*\\s)?\\.(?:\\s|$)",
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*branch\\s+[^\\n;&|]*-D\\b",
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*stash\\s+(?:drop|clear)(?:\\s|$)",
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*(?:filter-branch|filter-repo)\\s",
+      "(?:^|[\\s;&|(])git\\s+(?:(?:-[Cc]\\s+\\S+|--?[A-Za-z][\\w-]*(?:=\\S+)?)\\s+)*reflog\\s+(?:expire|delete)\\b"
+    ],
+    "destructive-sql": [
+      "(?:^|[\\s;&|(])(?:mysql|mariadb|mycli|psql|sqlite3|duckdb)\\s[\\s\\S]*\\b(?:drop\\s+(?:database|schema|table)|truncate\\s+(?:table\\s+)?\\w|delete\\s+from)\\b"
+    ],
+    "permission-change": [
+      "(?:^|[\\s;&|(])chmod\\s+[^\\n;&|]*\\b777\\b",
+      "(?:^|[\\s;&|(])ch(?:mod|own)\\s+[^\\n;&|]*(?:-[A-Za-z]*R|--recursive)(?:\\s|$)"
+    ],
+    "docker-cleanup": [
+      "(?:^|[\\s;&|(])docker\\s+(?:compose\\s+)?down(?:\\s|$)",
+      "(?:^|[\\s;&|(])docker\\s+(?:compose\\s+)?rm(?:\\s|$)",
+      "(?:^|[\\s;&|(])docker\\s+(?:system|volume|image|container|network)\\s+(?:prune|rm)(?:\\s|$)"
+    ],
+    "package-publish": [
+      "(?:^|[\\s;&|(])npm\\s+publish(?:\\s|$)",
+      "(?:^|[\\s;&|(])composer\\s+publish(?:\\s|$)"
+    ]
+  }
+}

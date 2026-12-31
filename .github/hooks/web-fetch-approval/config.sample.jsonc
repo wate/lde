@@ -1,0 +1,7 @@
+{
+  "toolNames": ["web_fetch", "WebFetch"],
+  "allowedUrls": [
+    "https://docs.github.com/*",
+    "https://code.visualstudio.com/*"
+  ]
+}
