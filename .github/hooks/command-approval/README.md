@@ -4,7 +4,7 @@ command-approval設定ガイド
 概要
 -------------------------
 
-`command-approval`は、Copilotの`PreToolUse`フックで信頼できるCLIコマンドを自動承認するための設定です。  
+`command-approval`は、Copilotの`preToolUse`フックで信頼できるCLIコマンドを自動承認するための設定です。  
 単一の`allowedCommandPatterns`リストでフラットに管理し、スキル別の分類は行いません。
 
 `skill-script-approval`が同梱スクリプトのパスを基準に判定するのに対し、こちらはコマンド文字列そのものを基準に判定します。

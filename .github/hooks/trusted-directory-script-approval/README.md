@@ -4,7 +4,7 @@ trusted-directory-script-approval設定ガイド
 概要
 -------------------------
 
-`trusted-directory-script-approval`は、Copilotの`PreToolUse`フックで、プロジェクト内の特定ディレクトリ配下にあるスクリプトを自動承認するための設定です。
+`trusted-directory-script-approval`は、Copilotの`preToolUse`フックで、プロジェクト内の特定ディレクトリ配下にあるスクリプトを自動承認するための設定です。
 
 既定では、次のパスを対象にします。
 

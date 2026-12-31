@@ -12,9 +12,7 @@ Copilotは`.github/hooks/`配下の`*.json`を自動で読み込むため、登�
 その場合、`*.json`の`command`がスキルなどに同梱したスクリプトを指し、  
 `.github/hooks/`配下に同名のディレクトリはありません。
 
-現行のフック設定はCopilot形式の`version: 1`とcamelCaseイベント名を使います。  
-PascalCaseイベント名は互換形式として受理される場合がありますが、VS CodeではLocal形式として非推奨表示されます。  
-移行時はイベント名だけでなく、スクリプトの入出力形式も確認してください。
+フック定義は、Copilot形式の`version: 1`とcamelCaseのイベント名で書きます。
 
 設定は`config.jsonc`で上書きでき、省略時は各フックの内蔵既定値で動作します。  
 他プロジェクトへ流用するときは、`config.sample.jsonc`を雛形にします。
@@ -33,13 +31,13 @@ VS Codeは`.github/hooks/`の配下を再帰的に探索し、`*.json`をフッ�
 拡張子は`.jsonc`ですがコメントには対応せず、読み込みは`JSON.parse`で行うためです。  
 コメントを書くと設定の読み込みに失敗します。
 
-ハーネス別のペイロード
+入出力の形式
 -------------------------
 
-現行のCopilot形式はcamelCaseイベント名に対応するcamelCaseの入力キーを使います。  
+camelCaseのイベント名で定義すると、入力のキーもcamelCaseで届きます。  
 フックが動かなくなったときは、実行環境とイベント別の入力を確認してください。
 
-### 現行Copilot形式
+### 入力の形式
 
 `preToolUse`は、ツール呼び出しを`toolCalls`配列または単一ツール用のフィールドで届けます。
 
@@ -59,27 +57,34 @@ VS Codeは`.github/hooks/`の配下を再帰的に探索し、`*.json`をフッ�
 
 `lib/hook-io.mjs`の`getToolCalls`は、配列形式と単一ツール形式を処理します。
 
-### セッション開始時の出力形式
+### 出力の形式
 
 `sessionStart`の追加コンテキストは、トップレベルの`additionalContext`で返します。  
 `hookSpecificOutput`の入れ子で返した出力は、`events.jsonl`の`hook.end`に残りません。  
 トップレベルで返した出力は`output`に残るため、後から挙動を確認できます。
 
-現行のCopilot形式では、`preToolUse`の判定をトップレベルの`permissionDecision`で返します。  
+`preToolUse`の判定は、トップレベルの`permissionDecision`で返します。  
 新しいイベントを扱うときは、公式のイベント別出力仕様を確認します。
 
 ### イベント名の記法と、定義を足した後の確かめ方
 
-現行設定ではcamelCaseイベント名を使い、PascalCaseとの二重定義を避けてください。  
-同じイベントを複数の記法で定義すると、1回の呼び出しで2回実行されます。  
-VS Codeの移行ガイドはPascalCaseをLocal形式として非推奨扱いにしています。
+PascalCaseのイベント名も、互換用の別名として受理されます。  
+ただし、入力のキーがsnake_caseに変わり、ツール名も`Bash`や`Edit`などのClaude互換名で届きます。  
+入力の形をそろえるため、イベント名はcamelCaseで統一します。
+
+同じイベントを両方の記法で定義しないでください。  
+1回の呼び出しで2回実行されます。
 
 `toolNames`は、実際に届くツール名に合わせます。  
 ターミナルは`bash`、ファイルの作成は`create`、編集は`edit`で届きます。  
-ターミナル系の判定は`lib/hook-io.mjs`の`isTerminalTool`が行い、`Bash`と`bash`の両方を受け付けます。
+表にないツール名で発火しない場合は、公式のツール名の一覧と各フックの`toolNames`を突き合わせます。  
+一覧は、[GitHub Copilot hooks reference](https://docs.github.com/ja/copilot/reference/hooks-reference)にあります。
 
-移行後は、許可・確認・拒否の出力、追加コンテキスト、エラー時の挙動を代表ケースで確認します。  
-イベント名の変更は入力ペイロード形式にも関係するため、イベント別の入力キーも確かめてください。
+ターミナル系の判定は、`lib/hook-io.mjs`の`isTerminalTool`が行います。  
+`bash`と`powershell`のほか、Claude互換名と旧Localハーネスの名前も受け付けます。
+
+定義を足した後は、許可・確認・拒否の出力、追加コンテキスト、エラー時の挙動を代表ケースで確認します。  
+イベント別の入力のキーも確かめてください。
 
 ### 確認要求は承認ポリシーの影響を受ける
 
@@ -90,12 +95,6 @@ VS Codeの移行ガイドはPascalCaseをLocal形式として非推奨扱いに�
 そのため、確認要求の動作は承認ポリシーをそろえたうえで確かめます。  
 切り分けは、セッションの`events.jsonl`で行います。  
 `permission.requested`の`kind: hook`と、対応する`permission.completed`の`decisionSource`を突き合わせます。
-
-公式の対応表は、次の資料にあります。
-
-- [GitHub Copilot hooks reference](https://docs.github.com/ja/copilot/reference/hooks-reference)
-
-表にないツール名で発火しない場合は、この対応表と各フックの`toolNames`の突合が切り分けの起点になります。
 
 共通モジュールとテスト
 -------------------------
@@ -137,6 +136,13 @@ node --test .github/hooks/tests/hooks.test.mjs
 - スキルに同梱された補助スクリプトの安全な実行許可
 - `bin`や`scripts`などの信頼済みディレクトリに限定した実行許可
 - 許可済みCLIコマンドの自動承認
+- 許可済みURLの取得の自動承認
+- AIへの指示やフックなど、保護パスへの書き込みの確認
+
+### セッション開始時に情報を渡すフック
+
+プロセス索引のように、AIに必ず参照させたい情報を渡すフックも共有します。  
+渡すファイルは、`config.jsonc`でプロジェクトごとに定めます。
 
 ### ツール依存の大きいフック
 
@@ -188,6 +194,7 @@ node --test .github/hooks/tests/hooks.test.mjs
 - 同じ記録で、トップレベルで返した出力は`output`に残っていました
 - 旧形式の入れ子`hookSpecificOutput.permissionDecision`でも、確認が出ました
 - `PreToolUse`と`preToolUse`を同時に定義すると、1回の呼び出しで2回実行されました
+- `preToolUse`は`toolCalls`の配列で、`postToolUse`は`toolName`と`toolArgs`で届きました
 - 届くツール名は、ターミナルが`bash`、ファイルの作成が`create`、編集が`edit`でした
 
 ### 2026-12-02
