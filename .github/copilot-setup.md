@@ -23,8 +23,10 @@ GitHub Copilot設定ガイド
 - `hooks/`は`processes/index.md`の実在を前提とします。
 - `processes/index.md`が無い場合、フックは警告を返して何も注入しません。
 - `processes/`は単体では自動で読まれません。`hooks/`かAGENTS.mdの導線が必要です。
-- `processes/`は、要件定義やセキュリティポリシーなど、導入先の`docs/`に置く文書を参照します。導入先にない文書は、用意するかリンクを書き換えてください。
-- `hooks/`をコピーすると、承認を扱うフックも動き始めます。不要なものは、[収録しているフック](#収録しているフック)を見て外してください。
+- `processes/`は、要件定義やセキュリティポリシーなど、導入先の`docs/`に置く文書を参照します。  
+  導入先にない文書は、用意するかリンクを書き換えてください。
+- `hooks/`をコピーすると、承認を扱うフックも動き始めます。  
+  不要なものは、[収録しているフック](#収録しているフック)を見て外してください。
 
 ### 任意で追加できるもの
 
@@ -33,7 +35,8 @@ GitHub Copilot設定ガイド
 
 - `copilot-instructions.md`: 全作業に常時適用される協働方針です。
 - `instructions/`: ファイル種別に応じて自動適用される規約です。
-- スキル: `feedback`などのスキルを[agent-skills](https://github.com/wate/agent-skills)で公開しています。フックはスキルがなくても動きます。  
+- スキル: `feedback`などのスキルを[agent-skills](https://github.com/wate/agent-skills)で公開しています。  
+  フックはスキルがなくても動きます。  
   `.agents/skills/`に`feedback`を入れると、同梱のスクリプトを`skill-script-approval`が既定で自動承認します。
 - チケット管理: `processes/`の手順は、作業をチケットで管理する前提です。  
   使っている課題管理ツールがなければ、Markdownでチケットを管理する[MD-Ticket](https://github.com/wate/MD-Ticket)を使えます。  
